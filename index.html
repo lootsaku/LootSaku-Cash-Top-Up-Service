@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOOTSAKU - Premium Game Top Up</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root {
+            --primary: #00ff88;
+            --primary-hover: #00cc6a;
+            --bg-dark: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+            --danger: #ff4757;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            color: var(--text-light); display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; padding: 20px;
+        }
+
+        .container {
+            background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); padding: 40px 30px; border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7); width: 100%; max-width: 450px;
+            max-height: 90vh; overflow-y: auto; border-top: 5px solid var(--danger);
+        }
+
+        .container::-webkit-scrollbar { width: 8px; }
+        .container::-webkit-scrollbar-thumb { background: var(--danger); border-radius: 10px; }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .header h1 { color: var(--primary); font-size: 28px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+        .header p { color: var(--text-muted); font-size: 14px; margin-top: 5px; }
+        .warning-text { color: var(--danger); font-size: 12px; font-weight: 600; margin-top: 10px; display: block; background: rgba(255,71,87,0.1); padding: 5px; border-radius: 5px; border: 1px solid var(--danger);}
+
+        .form-group { margin-bottom: 20px; }
+        .row { display: flex; gap: 15px; }
+        .row .form-group { flex: 1; }
+
+        label { display: block; margin-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input:not([type="checkbox"]), select, textarea {
+            width: 100%; padding: 14px 16px; background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--glass-border); border-radius: 10px; color: var(--text-light);
+            font-size: 15px; transition: all 0.3s ease; color-scheme: dark;
+        }
+
+        textarea { resize: vertical; }
+        input:not([type="checkbox"]):focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 10px rgba(0, 255, 136, 0.2); background: rgba(15, 23, 42, 1);
+        }
+
+        input[type="time"]::-webkit-calendar-picker-indicator, input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+
+        .terms-container {
+            display: flex; align-items: flex-start; gap: 10px; margin-bottom: 20px;
+            background: rgba(255, 71, 87, 0.1); padding: 15px; border-radius: 10px; border: 1px solid var(--danger);
+        }
+        .terms-container input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; cursor: pointer; accent-color: var(--danger); }
+        .terms-container label { font-size: 12px; color: var(--text-light); margin: 0; text-transform: none; line-height: 1.5; }
+        .terms-container a { color: var(--danger); text-decoration: underline; font-weight: 600; cursor: pointer; display: inline-block; margin-top: 5px; }
+        .terms-container a:hover { color: #ff6b81; }
+
+        button {
+            width: 100%; padding: 16px; background: var(--danger); color: #fff; border: none; border-radius: 10px;
+            font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+        }
+        button:hover { background: #ff2a3f; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(255, 71, 87, 0.5); }
+        button:disabled { background: #475569; color: #94a3b8; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        #manualGameContainer { display: none; margin-top: 10px; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>LOOTSAKU</h1>
+            <p>Premium Cash Top Up Service</p>
+            <span class="warning-text">⚠️ FORM INI DIPANTAU KETAT. IP ADDRESS DICATAT.</span>
+        </div>
+
+        <form id="topupForm">
+            <div class="form-group">
+                <label for="nama">Nama Lengkap Sesuai KTP/Asli</label>
+                <input type="text" id="nama" placeholder="Dilarang menggunakan nama palsu" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gameSelect">Pilihan Game</label>
+                <select id="gameSelect" required>
+                    <option value="" disabled selected>-- Pilih Game --</option>
+                    <option value="Mobile Legends">Mobile Legends</option>
+                    <option value="Free Fire">Free Fire</option>
+                    <option value="PUBG Mobile">PUBG Mobile</option>
+                    <option value="Valorant">Valorant</option>
+                    <option value="Genshin Impact">Genshin Impact</option>
+                    <option value="DLL">Game Lainnya (Input Manual) DLL</option>
+                </select>
+                <div id="manualGameContainer">
+                    <input type="text" id="gameManual" placeholder="Ketik nama game dengan benar...">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="hargaPromo">Nominal / Harga (Sesuai Brosur Promo)</label>
+                <input type="text" id="hargaPromo" placeholder="Contoh: 86 DM - Rp 20.000" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gameId">ID Game & Server</label>
+                <input type="text" id="gameId" placeholder="Contoh: 12345678 (1234) - SALAH ID NO REFUND!" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Nomor WhatsApp (Wajib Aktif)</label>
+                <input type="tel" id="phone" placeholder="Contoh: 081234567890" required>
+            </div>
+
+            <div class="row">
+                <div class="form-group">
+                    <label for="tanggalOrder">Tanggal COD</label>
+                    <input type="date" id="tanggalOrder" required>
+                </div>
+                <div class="form-group">
+                    <label for="jamOrder">Jam Ketemuan</label>
+                    <input type="time" id="jamOrder" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="keterangan">Titik Lokasi COD Detail</label>
+                <textarea id="keterangan" rows="2" placeholder="Sebutkan patokan tempat bertemu yang jelas..." required></textarea>
+            </div>
+
+            <div class="terms-container">
+                <input type="checkbox" id="terms" required>
+                <label for="terms">
+                    Saya menyatakan data Valid & Siap COD. Jika saya <b>KABUR / HIT & RUN</b>, saya SIAP DITUNTUT PASAL 378 KUHP & tunduk pada Kebijakan Privasi.
+                    <br><a id="btnTerms">[BACA PERATURAN & KEBIJAKAN PRIVASI]</a>
+                </label>
+            </div>
+
+            <button type="submit" id="submitBtn">KIRIM DATA & SETUJU KONSEKUENSI</button>
+        </form>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+        // === GANTI DENGAN FIREBASE CONFIG KAMU ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyCEekSL7agNZx5uVI-9Tkd7pAY9A3JaijU",
+    authDomain: "cashcod-d3f7c.firebaseapp.com",
+    projectId: "cashcod-d3f7c",
+    storageBucket: "cashcod-d3f7c.firebasestorage.app",
+    messagingSenderId: "703047586119",
+    appId: "1:703047586119:web:83e6cf217acd07db84bc62",
+    measurementId: "G-ZKFTERJSPV"
+  };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Mencegah pemilihan tanggal di masa lalu
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggalOrder').setAttribute('min', today);
+
+        // Logika Input Manual Game
+        const gameSelect = document.getElementById('gameSelect');
+        const manualGameContainer = document.getElementById('manualGameContainer');
+        const gameManualInput = document.getElementById('gameManual');
+
+        gameSelect.addEventListener('change', function() {
+            if (this.value === 'DLL') {
+                manualGameContainer.style.display = 'block';
+                gameManualInput.required = true;
+            } else {
+                manualGameContainer.style.display = 'none';
+                gameManualInput.required = false;
+                gameManualInput.value = ''; 
+            }
+        });
+
+        // Popup Peraturan Ketat & Kebijakan Privasi
+        document.getElementById('btnTerms').addEventListener('click', function() {
+            Swal.fire({
+                title: '⚠️ PERATURAN RESMI LOOTSAKU ⚠️',
+                html: `
+                    <div style="text-align: left; font-size: 14px; line-height: 1.6; color: #cbd5e1;">
+                        
+                        <div style="border-left: 4px solid #ff4757; padding-left: 15px; margin-bottom: 20px; background: rgba(255, 71, 87, 0.05); padding: 10px;">
+                            <h4 style="color: #ff4757; margin-bottom: 5px;">🚨 TINDAK PIDANA PENIPUAN (HIT & RUN)</h4>
+                            <p style="margin-bottom: 0; color: #ffcccc;">Kami mencatat <b>IP Address & Data Perangkat</b> Anda. Memesan lalu kabur atau menolak bayar adalah tindak pidana <b>Pasal 378 KUHP</b>.</p>
+                        </div>
+                        <ul style="padding-left: 20px; margin-bottom: 20px;">
+                            <li style="margin-bottom: 8px;"><b>LAPOR POLISI:</b> Data Anda akan langsung diserahkan ke Kepolisian setempat.</li>
+                            <li style="margin-bottom: 8px;"><b>BANNED PERMANEN:</b> ID Game Anda akan kami laporkan ke Developer (Moonton, Garena, dll) untuk diblokir permanen.</li>
+                            <li style="margin-bottom: 8px;"><b>TANGGUNG JAWAB ID:</b> Typo/Salah ID Game adalah murni kesalahan pembeli. <b>TIDAK ADA REFUND!</b> Anda tetap WAJIB BAYAR penuh.</li>
+                            <li style="margin-bottom: 8px;"><b>WAKTU COD:</b> COD hanya dilayani jam 08:00 - 22:00. Terlambat 15 menit tanpa konfirmasi, pesanan batal & Anda di-blacklist.</li>
+                        </ul>
+
+                        <hr style="border-color: #334155; margin: 20px 0;">
+
+                        <h4 style="color: #00ff88; margin-bottom: 10px;">🔒 KEBIJAKAN PRIVASI & SYARAT PENGGUNA</h4>
+                        <p style="margin-bottom: 10px; font-size: 13px;">Data pribadi (Nama, Nomor WA, IP Address, dan ID Game) yang Anda berikan sepenuhnya aman dan <b>hanya digunakan secara eksklusif</b> untuk proses transaksi dan komunikasi layanan top up di LOOTSAKU.</p>
+                        <p style="font-size: 13px;">Data tersebut hanya akan diserahkan kepada pihak berwajib <b>apabila</b> ditemukan indikasi penipuan (Hit & Run).</p>
+                        
+                        <p style="color: #00ff88; font-weight: bold; text-align: center; border-top: 1px solid #334155; padding-top: 15px; margin-top: 15px;">
+                            Dengan menekan tombol di bawah, Anda mengikat diri pada Peraturan Hukum dan Syarat Pengguna ini.
+                        </p>
+                    </div>
+                `,
+                icon: 'warning', iconColor: '#ff4757', background: '#1e293b', color: '#fff',
+                confirmButtonColor: '#ff4757', confirmButtonText: 'SAYA MENGERTI & SETUJU', width: '650px'
+            });
+        });
+
+        // Logika Submit Form & Validasi Ganda
+        document.getElementById('topupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phone = document.getElementById('phone').value;
+            const jamOrder = document.getElementById('jamOrder').value;
+
+            // VALIDASI 1: Cek Format Nomor HP
+            const phoneRegex = /^08[0-9]{8,11}$/;
+            if (!phoneRegex.test(phone)) {
+                Swal.fire('Nomor Tidak Valid!', 'Nomor WhatsApp harus diawali "08" dan memiliki 10-13 digit angka.', 'error');
+                return;
+            }
+
+            // VALIDASI 2: Cek Jam Operasional
+            const jam = parseInt(jamOrder.split(':')[0]);
+            if (jam < 8 || jam >= 22) {
+                Swal.fire('Di Luar Jam Operasional!', 'COD / Ketemuan hanya bisa dilakukan antara jam 08:00 Pagi hingga 22:00 Malam.', 'warning');
+                return;
+            }
+
+            // VALIDASI 3: KONFIRMASI FINAL
+            Swal.fire({
+                title: 'KONFIRMASI TERAKHIR!',
+                text: "Apakah Anda YAKIN data sudah benar dan SERIUS ingin melakukan transaksi Cash/COD? Pesanan iseng akan dilacak ke Pihak Berwajib.",
+                icon: 'question',
+                iconColor: '#ff4757',
+                background: '#1e293b',
+                color: '#fff',
+                showCancelButton: true,
+                confirmButtonColor: '#00ff88',
+                cancelButtonColor: '#ff4757',
+                confirmButtonText: 'YA, SAYA SERIUS!',
+                cancelButtonText: 'BATAL'
+            }).then(async (result) => {
+                if (result.isConfirmed) {
+                    prosesData();
+                }
+            });
+        });
+
+        async function prosesData() {
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerText = 'MEMPROSES KEAMANAN...';
+            submitBtn.disabled = true;
+
+            const nama = document.getElementById('nama').value;
+            let finalGame = document.getElementById('gameSelect').value;
+            if (finalGame === 'DLL') {
+                finalGame = document.getElementById('gameManual').value;
+            }
+
+            const hargaPromo = document.getElementById('hargaPromo').value;
+            const gameId = document.getElementById('gameId').value;
+            const phone = document.getElementById('phone').value;
+            const tanggalOrder = document.getElementById('tanggalOrder').value; 
+            const jamOrder = document.getElementById('jamOrder').value;
+            const keterangan = document.getElementById('keterangan').value;
+
+            const dateObj = new Date(tanggalOrder);
+            const formatTanggal = dateObj.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+            try {
+                // Simpan ke Firestore
+                await addDoc(collection(db, "pesanan_topup"), {
+                    nama: nama,
+                    game: finalGame,
+                    harga_promo: hargaPromo,
+                    gameId: gameId,
+                    phone: phone,
+                    tanggalOrder: tanggalOrder,
+                    jamOrder: jamOrder,
+                    keterangan: keterangan,
+                    metode: "Cash / COD",
+                    status: "Pending", 
+                    waktu_pesan: serverTimestamp()
+                });
+
+                // === GANTI DENGAN NOMOR ADMIN (Awalan 62) ===
+                const nomorAdmin = "6281234567890"; 
+                
+                const pesan = `🚨 *ORDER COD MASUK - LOOTSAKU* 🚨%0A%0A` +
+                              `👤 *Nama*: ${nama}%0A` +
+                              `🎮 *Game*: ${finalGame}%0A` +
+                              `💰 *Nominal/Harga*: ${hargaPromo}%0A` +
+                              `🆔 *ID Game*: ${gameId}%0A` +
+                              `📞 *No WA*: ${phone}%0A` +
+                              `📅 *Tanggal COD*: ${formatTanggal}%0A` +
+                              `⏰ *Jam Ketemuan*: ${jamOrder}%0A` +
+                              `📍 *Lokasi/Catatan*: ${keterangan}%0A%0A` +
+                              `✅ _Pembeli telah menyetujui sanksi hukum Pasal 378 KUHP & Kebijakan Privasi._`;
+
+                Swal.fire({
+                    title: 'DATA TEREKAM!',
+                    text: 'Pesanan resmi terdaftar. Mengarahkan ke WhatsApp...',
+                    icon: 'success',
+                    background: '#1e293b',
+                    color: '#fff',
+                    confirmButtonColor: '#00ff88',
+                    timer: 3000,
+                    showConfirmButton: false
+                }).then(() => {
+                    window.open(`https://api.whatsapp.com/send?phone=${nomorAdmin}&text=${pesan}`, '_blank');
+                    document.getElementById('topupForm').reset();
+                    document.getElementById('manualGameContainer').style.display = 'none';
+                    document.getElementById('gameManual').required = false;
+                });
+
+            } catch (error) {
+                console.error("Error: ", error);
+                Swal.fire('Gagal Menyimpan!', 'Terjadi kesalahan sistem. Coba ulangi kembali.', 'error');
+            } finally {
+                submitBtn.innerText = 'KIRIM DATA & SETUJU KONSEKUENSI';
+                submitBtn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+  </html>
